@@ -1,0 +1,23 @@
+digraph G {
+  rankdir=LR;
+  node [shape=box, style=filled, fillcolor=lightgrey];
+  VPC [label="Amazon VPC\n(Public + Private Subnets)", shape=folder, fillcolor=lightblue];
+  EKS [label="Amazon EKS\nCluster", shape=ellipse, fillcolor=lightyellow];
+  Nodes [label="Managed Node Groups\n(EC2 or Fargate)", shape=box, fillcolor=lightgreen];
+  Pods [label="Retail Store App\nMicroservices", shape=component, fillcolor=white];
+  Deps [label="In-cluster Databases & Brokers\n(MySQL, PostgreSQL, Redis, RabbitMQ, DynamoDB Local)", shape=box3d, fillcolor=white];
+  Dev [label="IAM Developer User\n(Read-Only K8s Access)", shape=note, fillcolor=orange];
+  CI [label="GitHub Actions\nTerraform CI/CD", shape=hexagon, fillcolor=pink];
+  RDS [label="(Bonus) Amazon RDS\n(Postgres + MySQL)", shape=cylinder, style=dashed];
+  DDB [label="(Bonus) Amazon DynamoDB", shape=cylinder, style=dashed];
+  ALB [label="(Bonus) ALB + ACM\n(HTTPS + Route53)", shape=parallelogram, style=dashed];
+  VPC -> EKS;
+  EKS -> Nodes;
+  Nodes -> Pods;
+  Pods -> Deps;
+  Dev -> EKS [label="kubectl (read-only)"];
+  CI -> EKS [label="Terraform Apply"];
+  Pods -> RDS [style=dashed];
+  Pods -> DDB [style=dashed];
+  Pods -> ALB [style=dashed, label="Expose UI"];
+}

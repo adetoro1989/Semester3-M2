@@ -1,0 +1,34 @@
+name: Terraform CI/CD
+on:
+  push:
+    branches: ["main", "develop", "feature/**"]
+  pull_request:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: terraform init -upgrade
+      - run: terraform fmt -check
+      - run: terraform validate
+      - name: Terraform Plan
+        if: github.ref != 'refs/heads/main'
+        run: terraform plan -var env=dev -out=plan.out
+      - name: Terraform Apply
+        if: github.ref == 'refs/heads/main'
+        run: |
+          terraform plan -var env=dev -out=plan.out
+          terraform apply -auto-approve plan.out
